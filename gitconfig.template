@@ -30,3 +30,5 @@
   paging = never
   side-by-side = false
   hyperlinks = true
+; [include]
+; 	path = /Users/jesse/delta-themes.gitconfig
