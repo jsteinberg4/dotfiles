@@ -5,6 +5,9 @@ completions/*
 fish_variables
 .fish_history
 
+# Private configs for work computer
+work.fish
+
 # Still track custom files
 !functions/my_*.fish
 !conf.d/my_*.fish

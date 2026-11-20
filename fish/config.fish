@@ -99,4 +99,11 @@ if status is-interactive
         end
     end
 
+    # Load custom work env, tools, etc only if present
+    # status dynamically finds dir containing config.fish
+    set -l work_config (status dirname)/work.fish
+    if test -f $work_config
+        source $work_config
+    end
+
 end
