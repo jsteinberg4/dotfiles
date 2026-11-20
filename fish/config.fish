@@ -3,6 +3,16 @@
 
 # Helpful for homebrew setup: https://gist.github.com/gagarine/cf3f65f9be6aa0e105b184376f765262
 if status is-interactive
+    # Vim keybind
+    # Set this early so other application keybindings don't get overwritten (e.g. fzf)
+    fish_vi_key_bindings
+
+    # Set this to empty string to suppress
+    # set -g fish_greeting ""
+    function fish_greeting
+        fortune -s | cowsay -r
+    end
+
     # Commands to run in interactive sessions can go here
     function _warn -a msg
         begin
@@ -14,7 +24,7 @@ if status is-interactive
 
     # Example from file:///opt/homebrew/Cellar/fish/3.7.1/share/doc/fish/interactive.html#abbreviations
     function multicd
-	    echo cd (string repeat -n (math (string length -- $argv[1]) - 1) ../)
+        echo cd (string repeat -n (math (string length -- $argv[1]) - 1) ../)
     end
     abbr --add dotdot --regex '^\.\.+$' --function multicd
 
@@ -61,6 +71,32 @@ if status is-interactive
         end
     end
 
-    # Vim keybind
-    fish_vi_key_bindings
+    # fzf setup
+    if type -q fzf
+        # https://junegunn.github.io/fzf/shell-integration/#key-bindings
+        fzf --fish | source
+
+    end
+
+    if type -q fzf && type -q rg
+        function rgf --wraps=fzf
+            set -l reload 'reload:rg --column --color=always --smart-case {q} || :'
+            set -l opener "if test $FZF_SELECT_COUNT -eq 0
+                nvim {1} +{2} # No selection. Open current line in vim
+            else
+                nvim +cw -q {+f} # Build quickfix list for selected items
+            end"
+
+            command fzf --disabled --ansi --multi \
+                --bind "start:$reload" --bind "change:$reload" \
+                --bind "enter:become:$opener" \
+                --bind "ctrl-o:execute:$opener" \
+                --bind 'alt-a:select-all,alt-d:deselect-all,ctrl-/:toggle-preview' \
+                --delimiter : \
+                --preview 'bat --style=full --color=always --highlight-line {2} {1}' \
+                --preview-window '~4,+{2}+4/3,<80(up)' \
+                --query "$argv"
+        end
+    end
+
 end
