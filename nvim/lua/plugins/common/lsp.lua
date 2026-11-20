@@ -98,6 +98,21 @@ return {
         cssls = {},
         html = {},
         marksman = {},
+        pyright = {
+          -- NOTE: Resolve the interpreter via uv, which checks an active virtualenv
+          -- first, then .venv (incl. workspaces and UV_PROJECT_ENVIRONMENT).
+          before_init = function(_, config)
+            if vim.fn.executable("uv") ~= 1 then
+              vim.notify("uv not found; pyright can't resolve the virtualenv", vim.log.levels.ERROR)
+              return
+            end
+            local root = config.root_dir or vim.fn.getcwd()
+            local res = vim.system({ "uv", "python", "find" }, { cwd = root, text = true }):wait(5000)
+            if res.code == 0 then
+              config.settings.python.pythonPath = vim.trim(res.stdout)
+            end
+          end,
+        },
         -- Any servers here will be automatically installed with mason and loaded with lspconfig
         lua_ls = { -- Lua language server as example
           -- mason = false, -- set to false if you don't want this server to be installed with mason
