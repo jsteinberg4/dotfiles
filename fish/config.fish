@@ -92,24 +92,27 @@ if status is-interactive
             fzf --fish | source
         end
 
-    if type -q fzf && type -q rg
-        function rgf --wraps=fzf
-            set -l reload 'reload:rg --column --color=always --smart-case {q} || :'
-            set -l opener "if test $FZF_SELECT_COUNT -eq 0
+        set -gx FZF_DEFAULT_OPTS '--tmux 80%,60%'
+
+        if type -q rg
+            function rgf --wraps=fzf
+                set -l reload 'reload:rg --column --color=always --smart-case {q} || :'
+                set -l opener "if test $FZF_SELECT_COUNT -eq 0
                 nvim {1} +{2} # No selection. Open current line in vim
             else
                 nvim +cw -q {+f} # Build quickfix list for selected items
             end"
 
-            command fzf --disabled --ansi --multi \
-                --bind "start:$reload" --bind "change:$reload" \
-                --bind "enter:become:$opener" \
-                --bind "ctrl-o:execute:$opener" \
-                --bind 'alt-a:select-all,alt-d:deselect-all,ctrl-/:toggle-preview' \
-                --delimiter : \
-                --preview 'bat --style=full --color=always --highlight-line {2} {1}' \
-                --preview-window '~4,+{2}+4/3,<80(up)' \
-                --query "$argv"
+                command fzf --disabled --ansi --multi \
+                    --bind "start:$reload" --bind "change:$reload" \
+                    --bind "enter:become:$opener" \
+                    --bind "ctrl-o:execute:$opener" \
+                    --bind 'alt-a:select-all,alt-d:deselect-all,ctrl-/:toggle-preview' \
+                    --delimiter : \
+                    --preview 'bat --style=full --color=always --highlight-line {2} {1}' \
+                    --preview-window '~4,+{2}+4/3,<80(up)' \
+                    --query "$argv"
+            end
         end
     end
 
