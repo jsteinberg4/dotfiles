@@ -102,6 +102,10 @@ if status is-interactive
         zoxide init fish | source
     end
 
+    if type -q atuin
+        atuin init fish | source
+    end
+
     # Load custom work env, tools, etc only if present
     # status dynamically finds dir containing config.fish
     set -l work_config (status dirname)/work.fish
