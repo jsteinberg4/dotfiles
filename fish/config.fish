@@ -7,6 +7,14 @@ if status is-interactive
     # Set this early so other application keybindings don't get overwritten (e.g. fzf)
     fish_vi_key_bindings
 
+    # NOTE: This block causes config.fish to reload twice. Keep after vi bindings but before all else.
+    # Reload caused by atuin ptp_proxy (need for output capture)
+    if type -q atuin
+        set -gx ATUIN_HOME $HOME/.config/atuin
+        # echo "atuin: $ATUIN_HOME"
+        atuin init fish | source
+    end
+
     # Set this to empty string to suppress
     # set -g fish_greeting ""
     function fish_greeting
@@ -73,9 +81,16 @@ if status is-interactive
 
     # fzf setup
     if type -q fzf
+        # General explanation:
         # https://junegunn.github.io/fzf/shell-integration/#key-bindings
-        fzf --fish | source
-    end
+        #
+        if type -q atuin
+            # Disable CTRL-R history search, use atuin
+            # https://junegunn.github.io/fzf/shell-integration/#setting-up-shell-integration
+            fzf --fish | FZF_CTRL_R_COMMAND= source
+        else
+            fzf --fish | source
+        end
 
     if type -q fzf && type -q rg
         function rgf --wraps=fzf
@@ -100,10 +115,6 @@ if status is-interactive
 
     if type -q zoxide
         zoxide init fish | source
-    end
-
-    if type -q atuin
-        atuin init fish | source
     end
 
     # Load custom work env, tools, etc only if present
