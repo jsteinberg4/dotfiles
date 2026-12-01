@@ -75,7 +75,6 @@ if status is-interactive
     if type -q fzf
         # https://junegunn.github.io/fzf/shell-integration/#key-bindings
         fzf --fish | source
-
     end
 
     if type -q fzf && type -q rg
@@ -97,6 +96,10 @@ if status is-interactive
                 --preview-window '~4,+{2}+4/3,<80(up)' \
                 --query "$argv"
         end
+    end
+
+    if type -q zoxide
+        zoxide init fish | source
     end
 
     # Load custom work env, tools, etc only if present
