@@ -35,3 +35,5 @@ map("n", "<leader>pv", "<CMD>Explore %:p:h<CR>", { desc = "[p]roject [v]iew", si
 
 -- Stop accidental F1 presses from triggering the help text >:(
 map("n", "<F1>", "<NOP>", { desc = "Disable F1" })
+
+-- <C-h/j/k/l> window/pane navigation is handled by vim-tmux-navigator (plugins/common/tmux.lua)
